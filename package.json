@@ -25,6 +25,7 @@
     "icon.svg",
     "cordis.patch.yml",
     "README.md",
+    "README_ZH.md",
     "LICENSE"
   ],
   "engines": {

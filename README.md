@@ -1,5 +1,18 @@
 # dsh-doc-atlas
 
+<div align="center">
+  <b style="font-size: 1.12em;">Verified cross-file architecture, spec-vs-code conflict, and living-document diagram workbench (<code>.dshatlas</code>) for DeepSeek Harness (DSH)</b><br /><br />
+  <a href="https://github.com/Hyna-hla/dsh-doc-atlas/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Hyna-hla/dsh-doc-atlas" /></a>
+  <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg" /></a>
+  <a href="https://www.npmjs.com/package/@deepseek-ai/dsh?activeTab=versions"><img alt="Supported DSH versions: 0.2.2-rc.3+" src="https://img.shields.io/badge/DSH-0.2.2--rc.3%2B-4d6bfe" /></a>
+</div>
+
+<div align="center">
+  🌏 <a href="./README_ZH.md">简体中文</a> · <a href="./README.md"><b>English</b></a>
+</div>
+
+---
+
 Verified cross-file architecture, spec-vs-code conflict, and document diagnostic workbench (`.dshatlas`) for **DeepSeek Harness (DSH)**, integrating deeply with [`dsh-better-sidebar`](https://github.com/omdsh-dev/DSH-better-sidebar) and the broader DSH plugin ecosystem.
 
 Instead of letting models output unverified Mermaid walls or generic corporate buzzwords that rot as soon as code changes, `dsh-doc-atlas` provides a closed-loop daily workflow:
