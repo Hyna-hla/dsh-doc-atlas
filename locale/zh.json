@@ -1,0 +1,4 @@
+{
+  "plugin.title": "Doc-Atlas 可验证架构与冲突图谱台",
+  "plugin.description": "将跨模块源码、需求规格书、合同或长文档拆解为五重门禁核验的单页交互图谱（.dshatlas），支持跨文件跳行、勾选节点反哺对话修改、零 Token 行号漂移自愈与离线 HTML 导出。"
+}

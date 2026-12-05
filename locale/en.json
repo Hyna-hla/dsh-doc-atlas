@@ -1,0 +1,4 @@
+{
+  "plugin.title": "Doc-Atlas Verified Architecture & Conflict Workbench",
+  "plugin.description": "Turn multi-file codebases, specs, contracts, and long documents into 5-gate-verified interactive diagrams (.dshatlas) with cross-file jumps, pin-to-chat fixes, zero-token drift healing, and standalone HTML export."
+}

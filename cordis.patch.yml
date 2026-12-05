@@ -1,0 +1,9 @@
+# dsh-doc-atlas bundle patch layer
+# Merged automatically when installed via `dsh plugin --profile web add dsh-doc-atlas`.
+# Built-in packaged skills (`skills/doc-atlas/SKILL.md`) are registered directly by
+# the host plugin via `ctx.skills.registerProvider` — no secondary watcher row needed.
+
+- insert:
+    - id: doc-atlas
+      name: 'dsh-doc-atlas'
+      disabled: !!js "[...ctx.loader.entries()].some((e) => e.options.name === 'dsh-doc-atlas' && e.options.id !== 'doc-atlas' && !e.disabled)"
