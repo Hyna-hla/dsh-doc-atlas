@@ -952,6 +952,20 @@ describe('dsh-doc-atlas 切片索引、五重反幻觉与去 AI 腔门禁', () =
       assert.equal(dryCheck.report.overallStatus, 'DRIFT_DETECTED')
       assert.equal(dryCheck.report.shiftedAnchors, 1)
 
+      // Three adjacent copies contain two overlapping two-line quotes.
+      const probe = async (text: string, startLine: number, endLine: number) => {
+        const sample = JSON.parse(await readFile(path.join(tmpDir, committed.artifactPath), 'utf8'))
+        Object.assign(sample.nodes[0].anchors[0], { exactQuote: 'alpha alpha', startLine, endLine })
+        return inspectAndHealArtifact(committed.artifactPath, sample, async () => text)
+      }
+      for (const [start, end] of [[1, 3], [4, 4]] as const) {
+        const result = await probe('alpha\nalpha\nalpha\nend', start, end)
+        assert.equal(result.report.brokenAnchors[0]?.reason, 'AMBIGUOUS_MULTIPLE_MATCHES')
+        assert.equal(result.healedArtifact, null)
+      }
+      const sameLine = await probe('alpha alpha alpha\nend', 2, 2)
+      assert.equal(sameLine.healedArtifact?.nodes[0]?.anchors[0]?.startLine, 1)
+
       // 执行 atlas_sync_drift 零 Token 自动校准写回
       const syncOut = (await syncTool.execute({}, fakeExec)) as {
         scannedCount: number

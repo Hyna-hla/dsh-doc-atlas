@@ -22,17 +22,28 @@ export interface InspectDriftResult {
 }
 
 /**
- * Find all non-overlapping occurrences of `needle` inside `haystack`.
+ * Line ranges are the unit of identity. Keep overlapping matches on distinct
+ * lines, but collapse repeated words that resolve to the very same range.
  */
-function findAllOccurrences(haystack: string, needle: string): number[] {
+function matchingRanges(
+  { normText: haystack, charToLine }: ReturnType<typeof buildNormalizedRange>,
+  needle: string
+): number[] {
   const positions: number[] = []
   if (needle.length === 0) return positions
   let fromIndex = 0
   while (fromIndex <= haystack.length - needle.length) {
     const idx = haystack.indexOf(needle, fromIndex)
     if (idx === -1) break
-    positions.push(idx)
-    fromIndex = idx + Math.max(1, needle.length)
+    const previous = positions.at(-1)
+    if (
+      previous === undefined ||
+      charToLine[previous] !== charToLine[idx] ||
+      charToLine[previous + needle.length - 1] !== charToLine[idx + needle.length - 1]
+    ) {
+      positions.push(idx)
+    }
+    fromIndex = idx + 1
   }
   return positions
 }
@@ -136,8 +147,21 @@ export async function inspectAndHealArtifact(
       // 1. Check if the exact declared [startLine, endLine] still matches tightly
       if (anchor.startLine >= 1 && anchor.endLine <= lines.length && anchor.startLine <= anchor.endLine) {
         const currentSpan = buildNormalizedRange(lines, anchor.startLine, anchor.endLine)
-        const exactIdx = currentSpan.normText.indexOf(normQuote)
-        if (exactIdx !== -1) {
+        const localMatches = matchingRanges(currentSpan, normQuote)
+        if (localMatches.length > 1) {
+          brokenAnchors.push({
+            nodeId: node.id,
+            nodeLabel: node.label,
+            file: targetFile,
+            oldStartLine: anchor.startLine,
+            oldEndLine: anchor.endLine,
+            exactQuote: anchor.exactQuote,
+            reason: 'AMBIGUOUS_MULTIPLE_MATCHES',
+          })
+          continue
+        }
+        const exactIdx = localMatches[0]
+        if (exactIdx !== undefined) {
           const tightStart = currentSpan.charToLine[exactIdx]!
           const tightEnd = currentSpan.charToLine[exactIdx + normQuote.length - 1]!
           const freshFp = resolveCanonicalChunkFp(chunks, lines, tightStart, tightEnd)
@@ -162,7 +186,7 @@ export async function inspectAndHealArtifact(
       }
 
       // 2. Quote moved outside declared lines -> search full document for unambiguous re-anchor
-      const allMatches = findAllOccurrences(fullRange.normText, normQuote)
+      const allMatches = matchingRanges(fullRange, normQuote)
       if (allMatches.length === 0) {
         const excerptStart = Math.max(1, Math.min(lines.length, anchor.startLine - 3))
         const excerptEnd = Math.max(excerptStart, Math.min(lines.length, anchor.endLine + 3))
